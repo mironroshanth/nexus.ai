@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NEXUS AI — Intelligence, Redefined</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --black: #050507;
+    --off-black: #0c0c10;
+    --surface: #111118;
+    --surface2: #1a1a24;
+    --border: rgba(255,255,255,0.07);
+    --border-bright: rgba(255,255,255,0.15);
+    --text: #f0eff5;
+    --muted: rgba(240,239,245,0.5);
+    --accent: #7c6af7;
+    --accent-light: #a498ff;
+    --accent-glow: rgba(124,106,247,0.2);
+    --lime: #b8f264;
+    --coral: #ff6b4a;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--black);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 300;
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* Custom cursor */
+  .cursor {
+    position: fixed;
+    width: 12px; height: 12px;
+    background: var(--accent-light);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9999;
+    transform: translate(-50%, -50%);
+    transition: width 0.2s, height 0.2s, background 0.2s;
+    mix-blend-mode: screen;
+  }
+  .cursor-ring {
+    position: fixed;
+    width: 36px; height: 36px;
+    border: 1px solid rgba(164,152,255,0.5);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9998;
+    transform: translate(-50%, -50%);
+    transition: transform 0.12s ease, width 0.3s, height 0.3s;
+  }
+  body:has(a:hover) .cursor { width: 20px; height: 20px; background: var(--lime); }
+  body:has(a:hover) .cursor-ring { width: 52px; height: 52px; border-color: rgba(184,242,100,0.4); }
+
+  /* Nav */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 1.5rem 4rem;
+    z-index: 100;
+    border-bottom: 1px solid transparent;
+    transition: border-color 0.4s, background 0.4s;
+  }
+  nav.scrolled {
+    background: rgba(5,5,7,0.85);
+    backdrop-filter: blur(20px);
+    border-color: var(--border);
+  }
+  .nav-logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.6rem;
+    letter-spacing: 0.12em;
+    color: var(--text);
+    text-decoration: none;
+  }
+  .nav-logo span { color: var(--accent-light); }
+  .nav-links { display: flex; gap: 2.5rem; list-style: none; }
+  .nav-links a {
+    font-size: 0.78rem; letter-spacing: 0.12em; text-transform: uppercase;
+    color: var(--muted); text-decoration: none;
+    transition: color 0.2s;
+  }
+  .nav-links a:hover { color: var(--text); }
+  .nav-cta {
+    font-size: 0.78rem; letter-spacing: 0.1em; text-transform: uppercase;
+    color: var(--black); background: var(--accent-light);
+    padding: 0.55rem 1.4rem; border-radius: 2px;
+    text-decoration: none; transition: background 0.2s;
+  }
+  .nav-cta:hover { background: var(--lime); }
+
+  /* Hero */
+  .hero {
+    min-height: 100vh;
+    display: flex; flex-direction: column; justify-content: flex-end;
+    padding: 0 4rem 6rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero-bg {
+    position: absolute; inset: 0;
+    background:
+      radial-gradient(ellipse 60% 50% at 70% 40%, rgba(124,106,247,0.12) 0%, transparent 70%),
+      radial-gradient(ellipse 40% 60% at 20% 80%, rgba(255,107,74,0.06) 0%, transparent 60%);
+  }
+  .hero-grid {
+    position: absolute; inset: 0;
+    background-image:
+      linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px);
+    background-size: 80px 80px;
+    mask-image: radial-gradient(ellipse 80% 80% at 50% 50%, black 0%, transparent 100%);
+  }
+
+  .hero-eyebrow {
+    font-size: 0.72rem; letter-spacing: 0.2em; text-transform: uppercase;
+    color: var(--accent-light); margin-bottom: 1.5rem;
+    display: flex; align-items: center; gap: 0.75rem;
+    opacity: 0; animation: fadeUp 0.8s 0.3s forwards;
+  }
+  .hero-eyebrow::before {
+    content: ''; display: block;
+    width: 32px; height: 1px; background: var(--accent-light);
+  }
+
+  .hero-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(5rem, 12vw, 11rem);
+    line-height: 0.92;
+    letter-spacing: 0.01em;
+    position: relative;
+    opacity: 0; animation: fadeUp 0.9s 0.5s forwards;
+  }
+  .hero-title .italic {
+    font-family: 'DM Serif Display', serif;
+    font-style: italic;
+    color: var(--accent-light);
+  }
+  .hero-title .outline {
+    -webkit-text-stroke: 1px rgba(240,239,245,0.3);
+    color: transparent;
+  }
+
+  .hero-bottom {
+    display: flex; align-items: flex-end; justify-content: space-between;
+    margin-top: 3rem;
+    opacity: 0; animation: fadeUp 0.9s 0.8s forwards;
+  }
+  .hero-sub {
+    max-width: 380px;
+    font-size: 1rem; line-height: 1.65;
+    color: var(--muted);
+  }
+  .hero-actions { display: flex; gap: 1rem; align-items: center; }
+  .btn-primary {
+    display: inline-flex; align-items: center; gap: 0.6rem;
+    background: var(--accent);
+    color: white; font-size: 0.85rem; letter-spacing: 0.08em; text-transform: uppercase;
+    padding: 1rem 2rem; border-radius: 2px; text-decoration: none;
+    transition: background 0.25s, transform 0.2s;
+  }
+  .btn-primary:hover { background: var(--accent-light); transform: translateY(-2px); }
+  .btn-secondary {
+    display: inline-flex; align-items: center; gap: 0.5rem;
+    color: var(--muted); font-size: 0.85rem; letter-spacing: 0.08em; text-transform: uppercase;
+    text-decoration: none; transition: color 0.2s;
+  }
+  .btn-secondary:hover { color: var(--text); }
+
+  /* Marquee */
+  .marquee-wrap {
+    overflow: hidden; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);
+    padding: 1rem 0; background: var(--off-black);
+  }
+  .marquee-track {
+    display: flex; gap: 3rem; width: max-content;
+    animation: marquee 30s linear infinite;
+  }
+  .marquee-item {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.1rem; letter-spacing: 0.15em;
+    color: var(--muted); white-space: nowrap;
+  }
+  .marquee-item .dot { color: var(--accent-light); margin-right: 3rem; }
+
+  /* Stats */
+  .stats {
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    border-bottom: 1px solid var(--border);
+  }
+  .stat {
+    padding: 3.5rem 3rem; border-right: 1px solid var(--border);
+  }
+  .stat:last-child { border-right: none; }
+  .stat-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 3.5rem; letter-spacing: 0.02em;
+    color: var(--text); line-height: 1;
+  }
+  .stat-num span { color: var(--accent-light); }
+  .stat-label {
+    font-size: 0.75rem; letter-spacing: 0.14em; text-transform: uppercase;
+    color: var(--muted); margin-top: 0.6rem;
+  }
+
+  /* Section */
+  section { padding: 8rem 4rem; }
+  .section-tag {
+    font-size: 0.7rem; letter-spacing: 0.2em; text-transform: uppercase;
+    color: var(--accent-light); margin-bottom: 1.5rem;
+    display: flex; align-items: center; gap: 0.75rem;
+  }
+  .section-tag::before { content: ''; display: block; width: 24px; height: 1px; background: var(--accent-light); }
+  .section-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(2.8rem, 5vw, 5rem);
+    letter-spacing: 0.02em; line-height: 0.95;
+    margin-bottom: 1rem;
+  }
+
+  /* Features */
+  .features { background: var(--off-black); }
+  .features-header {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 4rem;
+    align-items: end; margin-bottom: 5rem;
+  }
+  .features-desc { color: var(--muted); font-size: 1rem; line-height: 1.7; max-width: 400px; }
+
+  .features-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px;
+    background: var(--border);
+    border: 1px solid var(--border);
+  }
+  .feature-card {
+    background: var(--off-black);
+    padding: 2.5rem; position: relative; overflow: hidden;
+    transition: background 0.3s;
+  }
+  .feature-card:hover { background: var(--surface2); }
+  .feature-card::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0; height: 1px;
+    background: linear-gradient(90deg, transparent, var(--accent), transparent);
+    opacity: 0; transition: opacity 0.3s;
+  }
+  .feature-card:hover::before { opacity: 1; }
+  .feature-icon {
+    width: 44px; height: 44px;
+    border: 1px solid var(--border-bright);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.2rem; margin-bottom: 1.5rem;
+    background: var(--surface);
+  }
+  .feature-num {
+    position: absolute; top: 1.5rem; right: 1.5rem;
+    font-family: 'Bebas Neue', sans-serif; font-size: 1rem;
+    color: var(--border-bright); letter-spacing: 0.1em;
+  }
+  .feature-title {
+    font-size: 1.05rem; font-weight: 500;
+    margin-bottom: 0.7rem; line-height: 1.3;
+  }
+  .feature-text { font-size: 0.88rem; color: var(--muted); line-height: 1.65; }
+
+  /* Models showcase */
+  .models-wrap { display: grid; grid-template-columns: 1fr 1fr; gap: 5rem; align-items: center; }
+  .model-card {
+    border: 1px solid var(--border);
+    border-radius: 4px; overflow: hidden;
+    background: var(--surface);
+    transition: border-color 0.3s, transform 0.3s;
+  }
+  .model-card:hover { border-color: var(--accent); transform: translateY(-4px); }
+  .model-card-header {
+    padding: 1.5rem 2rem;
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .model-name {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.6rem; letter-spacing: 0.05em;
+  }
+  .model-badge {
+    font-size: 0.65rem; letter-spacing: 0.14em; text-transform: uppercase;
+    padding: 0.3rem 0.75rem; border-radius: 2px;
+  }
+  .badge-new { background: rgba(124,106,247,0.2); color: var(--accent-light); }
+  .badge-fast { background: rgba(184,242,100,0.15); color: var(--lime); }
+  .badge-pro { background: rgba(255,107,74,0.15); color: var(--coral); }
+  .model-body { padding: 1.5rem 2rem; }
+  .model-desc { font-size: 0.88rem; color: var(--muted); line-height: 1.6; margin-bottom: 1.5rem; }
+  .model-stats { display: flex; gap: 1.5rem; }
+  .model-stat span { display: block; }
+  .model-stat .val {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.4rem; color: var(--text);
+  }
+  .model-stat .lbl {
+    font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.12em; color: var(--muted);
+  }
+
+  /* CTA */
+  .cta-section {
+    background: var(--off-black);
+    border-top: 1px solid var(--border);
+    text-align: center;
+  }
+  .cta-section .section-title { font-size: clamp(3rem, 6vw, 6rem); margin-bottom: 2rem; }
+  .cta-section .section-title .italic { font-family: 'DM Serif Display', serif; font-style: italic; color: var(--accent-light); }
+  .cta-sub { color: var(--muted); font-size: 1rem; max-width: 500px; margin: 0 auto 3rem; line-height: 1.65; }
+  .cta-buttons { display: flex; gap: 1rem; justify-content: center; }
+
+  /* Testimonials */
+  .testimonials-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; margin-top: 4rem; }
+  .testi-card {
+    background: var(--surface); border: 1px solid var(--border);
+    padding: 2rem; border-radius: 4px;
+    transition: border-color 0.3s;
+  }
+  .testi-card:hover { border-color: var(--border-bright); }
+  .testi-text { font-size: 0.9rem; line-height: 1.7; color: var(--muted); margin-bottom: 1.5rem; font-style: italic; }
+  .testi-author { display: flex; align-items: center; gap: 0.75rem; }
+  .testi-avatar {
+    width: 36px; height: 36px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.8rem; font-weight: 500;
+  }
+  .testi-name { font-size: 0.85rem; font-weight: 500; }
+  .testi-role { font-size: 0.75rem; color: var(--muted); }
+
+  /* Footer */
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 3rem 4rem;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .footer-logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.4rem; letter-spacing: 0.12em; color: var(--text);
+    text-decoration: none;
+  }
+  .footer-logo span { color: var(--accent-light); }
+  .footer-links { display: flex; gap: 2rem; list-style: none; }
+  .footer-links a { font-size: 0.78rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); text-decoration: none; transition: color 0.2s; }
+  .footer-links a:hover { color: var(--text); }
+  .footer-copy { font-size: 0.75rem; color: var(--muted); }
+
+  /* Animations */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(28px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes marquee {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+  .reveal {
+    opacity: 0; transform: translateY(30px);
+    transition: opacity 0.8s, transform 0.8s;
+  }
+  .reveal.visible { opacity: 1; transform: none; }
+
+  /* Noise overlay */
+  body::after {
+    content: ''; position: fixed; inset: 0; pointer-events: none; z-index: 999;
+    opacity: 0.025;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+    background-repeat: repeat; background-size: 150px;
+  }
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursor-ring"></div>
+
+<!-- NAV -->
+<nav id="navbar">
+  <a href="#" class="nav-logo">NEX<span>US</span></a>
+  <ul class="nav-links">
+    <li><a href="#features">Products</a></li>
+    <li><a href="#models">Models</a></li>
+    <li><a href="#about">Research</a></li>
+    <li><a href="#testimonials">Customers</a></li>
+  </ul>
+  <a href="nexus-chat.html" class="nav-cta">Get Access</a>
+</nav>
+
+<!-- HERO --><br><br>
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-grid"></div><br><br><br>
+  <div style="position: relative; z-index: 2;">
+    <p class="hero-eyebrow">Next-Generation Intelligence Platform</p>
+    <h1 class="hero-title">
+      Build the<br>
+      <span class="italic">Future</span><br>
+      <span class="outline">with AI</span>
+    </h1>
+    <div class="hero-bottom">
+      <p class="hero-sub">NEXUS gives developers and enterprises the most powerful AI infrastructure in the world — built for scale, designed for humans.</p>
+      <div class="hero-actions">
+        <a href="nexus-chat.html" class="btn-primary">
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M7 1L13 7L7 13M13 7H1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+          Start Building
+        </a>
+        <a href="#features" class="btn-secondary">Explore Platform →</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MARQUEE -->
+<div class="marquee-wrap">
+  <div class="marquee-track">
+    <span class="marquee-item">Language Models <span class="dot">◆</span></span>
+    <span class="marquee-item">Vision AI <span class="dot">◆</span></span>
+    <span class="marquee-item">Code Generation <span class="dot">◆</span></span>
+    <span class="marquee-item">Retrieval Augmented Generation <span class="dot">◆</span></span>
+    <span class="marquee-item">Multi-Modal APIs <span class="dot">◆</span></span>
+    <span class="marquee-item">Real-Time Inference <span class="dot">◆</span></span>
+    <span class="marquee-item">Fine-Tuning <span class="dot">◆</span></span>
+    <span class="marquee-item">Embeddings <span class="dot">◆</span></span>
+    <span class="marquee-item">Language Models <span class="dot">◆</span></span>
+    <span class="marquee-item">Vision AI <span class="dot">◆</span></span>
+    <span class="marquee-item">Code Generation <span class="dot">◆</span></span>
+    <span class="marquee-item">Retrieval Augmented Generation <span class="dot">◆</span></span>
+    <span class="marquee-item">Multi-Modal APIs <span class="dot">◆</span></span>
+    <span class="marquee-item">Real-Time Inference <span class="dot">◆</span></span>
+    <span class="marquee-item">Fine-Tuning <span class="dot">◆</span></span>
+    <span class="marquee-item">Embeddings <span class="dot">◆</span></span>
+  </div>
+</div>
+
+<!-- STATS -->
+<div class="stats reveal">
+  <div class="stat">
+    <div class="stat-num">240<span>B+</span></div>
+    <div class="stat-label">Parameters Across Models</div>
+  </div>
+  <div class="stat">
+    <div class="stat-num">99<span>.9%</span></div>
+    <div class="stat-label">Uptime SLA</div>
+  </div>
+  <div class="stat">
+    <div class="stat-num">18<span>ms</span></div>
+    <div class="stat-label">Average Latency</div>
+  </div>
+  <div class="stat">
+    <div class="stat-num">2<span>M+</span></div>
+    <div class="stat-label">Developers on Platform</div>
+  </div>
+</div>
+
+<!-- FEATURES -->
+<section class="features" id="features">
+  <div class="features-header reveal">
+    <div>
+      <p class="section-tag">What We Offer</p>
+      <h2 class="section-title">Everything AI,<br>one platform</h2>
+    </div>
+    <p class="features-desc">From frontier LLMs to specialized vision and code models — NEXUS delivers a unified API experience with enterprise-grade reliability and the fastest inference in the industry.</p>
+  </div>
+  <div class="features-grid reveal">
+    <div class="feature-card">
+      <div class="feature-num">01</div>
+      <div class="feature-icon">🧠</div>
+      <h3 class="feature-title">Frontier Language Models</h3>
+      <p class="feature-text">Access NEXUS-7, our 70B flagship model, alongside ultra-fast nano variants for every latency requirement.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-num">02</div>
+      <div class="feature-icon">👁️</div>
+      <h3 class="feature-title">Multi-Modal Vision</h3>
+      <p class="feature-text">Analyze images, documents, charts and complex visual data with near-human accuracy at scale.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-num">03</div>
+      <div class="feature-icon">⚡</div>
+      <h3 class="feature-title">Real-Time Streaming</h3>
+      <p class="feature-text">Sub-20ms first-token latency with token-by-token streaming, purpose-built for interactive applications.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-num">04</div>
+      <div class="feature-icon">🔧</div>
+      <h3 class="feature-title">Fine-Tuning Studio</h3>
+      <p class="feature-text">Adapt any NEXUS model to your domain with our no-code fine-tuning pipeline and automated eval suite.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-num">05</div>
+      <div class="feature-icon">🔒</div>
+      <h3 class="feature-title">Enterprise Security</h3>
+      <p class="feature-text">SOC 2 Type II, HIPAA compliant, end-to-end encryption, VPC deployment, and zero data retention options.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-num">06</div>
+      <div class="feature-icon">📊</div>
+      <h3 class="feature-title">Observability Suite</h3>
+      <p class="feature-text">Full-stack logging, usage analytics, prompt tracing, and cost attribution — out of the box.</p>
+    </div>
+  </div>
+</section>
+
+<!-- MODELS -->
+<section id="models">
+  <p class="section-tag reveal">Our Models</p>
+  <div class="models-wrap">
+    <div>
+      <h2 class="section-title reveal">Purpose-built<br>for every task</h2>
+      <p style="color: var(--muted); font-size: 0.95rem; line-height: 1.7; margin-top: 1.5rem; max-width: 420px;" class="reveal">Three flagship model families — each optimized for a distinct class of applications. Whether you're shipping a consumer product or running complex research pipelines, there's a NEXUS model for you.</p>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 1rem;">
+      <div class="model-card reveal">
+        <div class="model-card-header">
+          <span class="model-name">NEXUS — 7</span>
+          <span class="model-badge badge-new">Flagship</span>
+        </div>
+        <div class="model-body">
+          <p class="model-desc">Our most powerful reasoning model. Best-in-class performance on coding, math, and long-context understanding tasks.</p>
+          <div class="model-stats">
+            <div class="model-stat"><span class="val">70B</span><span class="lbl">Parameters</span></div>
+            <div class="model-stat"><span class="val">128K</span><span class="lbl">Context</span></div>
+            <div class="model-stat"><span class="val">22ms</span><span class="lbl">P50 Latency</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="model-card reveal">
+        <div class="model-card-header">
+          <span class="model-name">NEXUS — Nano</span>
+          <span class="model-badge badge-fast">Ultra-Fast</span>
+        </div>
+        <div class="model-body">
+          <p class="model-desc">Optimized for real-time applications. 10x faster than flagship with 90% of the capability for most production tasks.</p>
+          <div class="model-stats">
+            <div class="model-stat"><span class="val">7B</span><span class="lbl">Parameters</span></div>
+            <div class="model-stat"><span class="val">32K</span><span class="lbl">Context</span></div>
+            <div class="model-stat"><span class="val">4ms</span><span class="lbl">P50 Latency</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="model-card reveal">
+        <div class="model-card-header">
+          <span class="model-name">NEXUS — Vision</span>
+          <span class="model-badge badge-pro">Multi-Modal</span>
+        </div>
+        <div class="model-body">
+          <p class="model-desc">Understand images, PDFs, charts, and complex documents. Native multi-modal reasoning in a single API call.</p>
+          <div class="model-stats">
+            <div class="model-stat"><span class="val">34B</span><span class="lbl">Parameters</span></div>
+            <div class="model-stat"><span class="val">64K</span><span class="lbl">Context</span></div>
+            <div class="model-stat"><span class="val">48ms</span><span class="lbl">P50 Latency</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section id="testimonials" style="background: var(--off-black); border-top: 1px solid var(--border);">
+  <p class="section-tag reveal">Trusted By Builders</p>
+  <h2 class="section-title reveal">What teams<br>are saying</h2>
+  <div class="testimonials-grid">
+    <div class="testi-card reveal">
+      <p class="testi-text">"NEXUS cut our LLM costs by 60% while actually improving our product's response quality. The streaming API is genuinely the fastest we've used."</p>
+      <div class="testi-author">
+        <div class="testi-avatar" style="background: rgba(124,106,247,0.2); color: var(--accent-light);">AK</div>
+        <div><div class="testi-name">Aria Kim</div><div class="testi-role">CTO, Meridian Labs</div></div>
+      </div>
+    </div>
+    <div class="testi-card reveal">
+      <p class="testi-text">"We migrated 50M daily requests to NEXUS in two weeks. The API design is clean, docs are superb, and their support team actually responds."</p>
+      <div class="testi-author">
+        <div class="testi-avatar" style="background: rgba(184,242,100,0.15); color: var(--lime);">JR</div>
+        <div><div class="testi-name">Jonas Reuter</div><div class="testi-role">Head of Infra, Stackflow</div></div>
+      </div>
+    </div>
+    <div class="testi-card reveal">
+      <p class="testi-text">"NEXUS Vision transformed how we process insurance documents. What took 4 minutes now takes 6 seconds — with higher accuracy."</p>
+      <div class="testi-author">
+        <div class="testi-avatar" style="background: rgba(255,107,74,0.15); color: var(--coral);">SP</div>
+        <div><div class="testi-name">Sofia Patel</div><div class="testi-role">VP Product, Clearpath AI</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-section">
+  <p class="section-tag reveal" style="justify-content: center;">Ready to Build?</p>
+  <h2 class="section-title reveal">The <span class="italic">smartest</span><br>AI, yours now</h2>
+  <p class="cta-sub reveal">Start with $100 in free credits. No credit card required. Production-ready in minutes.</p>
+  <div class="cta-buttons reveal">
+    <a href="#" class="btn-primary">Create Free Account →</a>
+    <a href="#" class="btn-secondary">Read the Docs</a>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <a href="#" class="footer-logo">NEX<span>US</span></a>
+  <ul class="footer-links">
+    <li><a href="#">Docs</a></li>
+    <li><a href="#">Blog</a></li>
+    <li><a href="#">Careers</a></li>
+    <li><a href="#">Privacy</a></li>
+    <li><a href="#">Terms</a></li>
+  </ul>
+  <p class="footer-copy">© 2026 Nexus AI Inc.</p>
+</footer>
+
+<script>
+  // Custom cursor
+  const cursor = document.getElementById('cursor');
+  const ring = document.getElementById('cursor-ring');
+  let mx = 0, my = 0, rx = 0, ry = 0;
+  document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; });
+  function animCursor() {
+    cursor.style.left = mx + 'px'; cursor.style.top = my + 'px';
+    rx += (mx - rx) * 0.12; ry += (my - ry) * 0.12;
+    ring.style.left = rx + 'px'; ring.style.top = ry + 'px';
+    requestAnimationFrame(animCursor);
+  }
+  animCursor();
+
+  // Scroll nav
+  const navbar = document.getElementById('navbar');
+  window.addEventListener('scroll', () => {
+    navbar.classList.toggle('scrolled', window.scrollY > 50);
+  });
+
+  // Reveal on scroll
+  const reveals = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach((e, i) => {
+      if (e.isIntersecting) {
+        setTimeout(() => e.target.classList.add('visible'), i * 60);
+      }
+    });
+  }, { threshold: 0.1 });
+  reveals.forEach(el => observer.observe(el));
+</script>
+</body>
+</html>
